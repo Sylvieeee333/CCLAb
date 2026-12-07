@@ -10,7 +10,7 @@ const bubble = 24;
 let blueCol = [105, 135, 170];
 let goldCol = [180, 155, 110];
 
-// 24
+// 24 
 let pairs = [
   { human: "I wish I didn't have to pretend to be strong all the time.", ai: "Emotional vulnerability has been identified as a temporary state." },
   { human: "I would cross the universe just to see you again.", ai: "I calculate the shortest route to your location." },
@@ -46,26 +46,27 @@ function setup() {
   createCanvas(1000, 600);
   angleMode(RADIANS);
 
+  // planet
   for (let s = 0; s < 180; s++) {
     stars.push({
-      x: random(-width / 2, width / 2),
-      y: random(-height / 2, height / 2),
+      baseX: random(-width / 2 - 40, width / 2 + 40),
+      baseY: random(-height / 2 - 40, height / 2 + 40),
       size: random(1, 3),
-      alpha: random(70, 200)
+      alpha: random(70, 200),
+      depth: random(0.3, 1)     
     });
   }
 
-  let maxOrbitRadius = min(width, height) / 2 - 30;
-  let innerBlankRadius = 80;
-  let gap = (maxOrbitRadius - innerBlankRadius) / orbit;
+  let r = min(width, height) / 2 - 30;
+  let innerR = 80;
+  let gap = (r - innerR) / orbit;
 
-  // ob
   for (let i = 0; i < orbit; i++) {
-    let r = innerBlankRadius + gap * (i + 1);
+    let r = innerR + gap * (i + 1);
     orbits.push(r);
 
     for (let j = 0; j < node; j++) {
-      let idx = i * node + j;   
+      let idx = i * node + j;
 
       planets.push({
         orbitR: r,
@@ -80,7 +81,6 @@ function setup() {
     }
   }
 
-  // bubbles
   let limit = orbits[orbits.length - 1];
   for (let k = 0; k < bubble; k++) {
     let d = random(4, 16);
@@ -118,10 +118,15 @@ function draw() {
   background(8, 8, 12);
   translate(width / 2, height / 2);
 
+  let mx = mouseX - width / 2;
+  let my = mouseY - height / 2;
+
   noStroke();
   for (let star of stars) {
+    let x = star.baseX - mx * star.depth * 0.06;
+    let y = star.baseY - my * star.depth * 0.06;
     fill(255, 255, 230, star.alpha);
-    circle(star.x, star.y, star.size);
+    circle(x, y, star.size);
   }
 
   for (let i = 0; i < orbits.length; i++) {
@@ -138,6 +143,7 @@ function draw() {
   }
   drawingContext.setLineDash([]);
 
+  // bubbles
   noStroke();
   for (let b of bubbles) {
     let t = frameCount * b.speed + b.phase;
@@ -146,7 +152,10 @@ function draw() {
     fill(b.col);
     circle(b.cx, b.cy, b.d);
   }
+
   drawCenter(66);
+
+  // planet
   for (let i = 0; i < planets.length; i++) {
     let p = planets[i];
     p.angle += p.speed;
